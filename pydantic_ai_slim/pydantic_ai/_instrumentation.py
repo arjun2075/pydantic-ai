@@ -53,6 +53,31 @@ GEN_AI_SYSTEM_ATTRIBUTE = 'gen_ai.system'
 GEN_AI_REQUEST_MODEL_ATTRIBUTE = 'gen_ai.request.model'
 GEN_AI_PROVIDER_NAME_ATTRIBUTE = 'gen_ai.provider.name'
 
+APPROVAL_DECISION_EVENT = 'pydantic_ai.tool.approval_decision'
+"""The span event that records a deferred tool call's approval decision."""
+
+
+def add_approval_decision_event(span: Span, *, tool_name: str, tool_call_id: str, approved: bool) -> None:
+    """Add the approval decision event for one deferred tool call to `span`.
+
+    The single emitter for the event: the approval path (the `Instrumentation`
+    capability, on the call's `execute_tool` span) and the denial path (the tool
+    manager, on the run's own current span) both record through here, so the event
+    name and attribute keys exist in exactly one place. Whether anything may be
+    recorded at all is each caller's own guard, kept at the call site; this only
+    writes the event on the span it is handed. Only the decision is recorded,
+    never who made it.
+    """
+    span.add_event(
+        APPROVAL_DECISION_EVENT,
+        {
+            'gen_ai.tool.call.id': tool_call_id,
+            'gen_ai.tool.name': tool_name,
+            'approved': approved,
+        },
+    )
+
+
 MODEL_SETTING_ATTRIBUTES: tuple[
     Literal[
         'max_tokens',

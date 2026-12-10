@@ -16,7 +16,7 @@ from pydantic import ValidationError
 
 from . import _usage_attribution, messages as _messages
 from ._deferred import filter_deferred_results, jsonable_validated_args
-from ._instrumentation import RUN_ID_BAGGAGE_KEY
+from ._instrumentation import RUN_ID_BAGGAGE_KEY, add_approval_decision_event
 from ._output import (
     ObjectOutputProcessor,
     OutputSchema,
@@ -331,14 +331,7 @@ def _record_denied_tool_call(ctx: RunContext[Any], call: ToolCallPart) -> None:
     span = get_current_span()
     if span is INVALID_SPAN or not span.is_recording() or not span.get_span_context().is_valid:
         return
-    span.add_event(
-        'pydantic_ai.tool.approval_decision',
-        {
-            'gen_ai.tool.call.id': call.tool_call_id,
-            'gen_ai.tool.name': call.tool_name,
-            'approved': False,
-        },
-    )
+    add_approval_decision_event(span, tool_name=call.tool_name, tool_call_id=call.tool_call_id, approved=False)
 
 
 def _copy_args(value: Any, *, memo: dict[int, Any] | None = None) -> Any:

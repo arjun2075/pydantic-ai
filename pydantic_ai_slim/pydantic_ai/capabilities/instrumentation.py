@@ -23,6 +23,7 @@ from pydantic_ai._instrumentation import (
     RUN_ID_BAGGAGE_KEY,
     InstrumentationNames,
     MessageJsonCache,
+    add_approval_decision_event,
     get_agent_run_baggage_attributes,
     get_instructions,
     has_stale_message_json,
@@ -954,14 +955,7 @@ def _record_approval_decision(span: Span, *, tool_name: str, tool_call_id: str, 
     """
     if not span.is_recording():
         return
-    span.add_event(
-        'pydantic_ai.tool.approval_decision',
-        attributes={
-            'gen_ai.tool.call.id': tool_call_id,
-            'gen_ai.tool.name': tool_name,
-            'approved': approved,
-        },
-    )
+    add_approval_decision_event(span, tool_name=tool_name, tool_call_id=tool_call_id, approved=approved)
 
 
 def _record_retry(span: Span, names: InstrumentationNames, error: BaseException, run_context: RunContext[Any]) -> None:
