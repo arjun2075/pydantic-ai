@@ -23,7 +23,12 @@ from typing_extensions import TypeVar
 
 from pydantic_ai._run_context import EventStreamBuffer
 from pydantic_ai._utils import cancel_and_drain
-from pydantic_ai.tool_manager import ParallelExecutionMode, ToolManager, ValidatedToolCall, record_denied_tool_call
+from pydantic_ai.tool_manager import (
+    ParallelExecutionMode,
+    ToolManager,
+    ValidatedToolCall,
+    _record_denied_tool_call,  # pyright: ignore[reportPrivateUsage]
+)
 from pydantic_graph import GraphRunContext
 from pydantic_graph.basenode import NodeRunEndT
 
@@ -628,7 +633,7 @@ def _record_supplied_denials(
     if run_ctx := tool_manager.ctx:
         for call in tool_calls:
             if isinstance(tool_call_results.get(call.tool_call_id), ToolDenied):
-                record_denied_tool_call(run_ctx, call)
+                _record_denied_tool_call(run_ctx, call)
 
 
 @dataclasses.dataclass

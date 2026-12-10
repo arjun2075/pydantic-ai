@@ -306,7 +306,7 @@ def _json_types(property_schema: dict[str, Any]) -> set[str]:
     return types
 
 
-def record_denied_tool_call(ctx: RunContext[Any], call: ToolCallPart) -> None:
+def _record_denied_tool_call(ctx: RunContext[Any], call: ToolCallPart) -> None:
     """Record a denied deferred tool call's approval decision on the run's own current span.
 
     A denied call never executes, so it has no `execute_tool` span of its own to carry
@@ -1805,7 +1805,7 @@ class ToolManager(Generic[AgentDepsT]):
             await on_inline_deferred(requests, deferred_results)
 
         if isinstance(tool_call_result, ToolDenied):
-            record_denied_tool_call(executed.ctx, call)
+            _record_denied_tool_call(executed.ctx, call)
             # Surface the denial as a return value, not an exception. Callers must
             # `isinstance`-check the result of `handle_call` to distinguish a denial
             # from a successful tool return.
