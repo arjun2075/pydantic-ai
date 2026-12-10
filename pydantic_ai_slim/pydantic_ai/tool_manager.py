@@ -16,6 +16,7 @@ from pydantic import ValidationError
 
 from . import _usage_attribution, messages as _messages
 from ._deferred import filter_deferred_results, jsonable_validated_args
+from ._durable_replay import _is_replaying  # pyright: ignore[reportPrivateUsage]
 from ._instrumentation import RUN_ID_BAGGAGE_KEY, add_approval_decision_event
 from ._output import (
     ObjectOutputProcessor,
@@ -323,7 +324,14 @@ def _record_denied_tool_call(ctx: RunContext[Any], call: ToolCallPart) -> None:
     must name this run, so an uninstrumented run never writes the event onto an
     enclosing span, such as a host application's, and a span that cannot be attributed
     to the run gets nothing.
+
+    Nothing is recorded while a durable engine is replaying the run either: the denial
+    was already recorded when the run first ran, so recording it again on the replay
+    would duplicate it. An engine that cannot say whether it is replaying at a given
+    moment does not suppress the record.
     """
+    if _is_replaying():
+        return
     if isinstance(ctx.tracer, NoOpTracer):
         return
     if not ctx.run_id or get_baggage(RUN_ID_BAGGAGE_KEY) != ctx.run_id:
