@@ -1295,7 +1295,6 @@ class _ToolCallProcessor(Generic[DepsT, NodeRunEndT], ABC):
         deferred_metadata: dict[str, dict[str, Any]],
         deferred_validated_args: dict[str, dict[str, Any]],
     ) -> AsyncGenerator[_messages.AgentStreamEvent, None]:
-        # Record the batch's supplied denials before any call in the batch runs.
         _record_supplied_denials(self.tool_manager, tool_calls, tool_call_results)
         results = _CallResults()
         mode = self.tool_manager.get_parallel_execution_mode()
