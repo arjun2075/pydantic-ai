@@ -630,10 +630,14 @@ def _record_supplied_denials(
     batch would let a sibling's failure drop the event and would timestamp it only
     once the other calls had finished.
     """
-    if run_ctx := tool_manager.ctx:
-        for call in tool_calls:
-            if isinstance(tool_call_results.get(call.tool_call_id), ToolDenied):
-                _record_denied_tool_call(run_ctx, call)
+    # `_call_tools` only runs on a manager `for_run_step` prepared for the step:
+    # `CallToolsNode._handle_tool_calls` prepares it and asserts its context is set
+    # before any batch runs, so there is always a run context here.
+    run_ctx = tool_manager.ctx
+    assert run_ctx is not None
+    for call in tool_calls:
+        if isinstance(tool_call_results.get(call.tool_call_id), ToolDenied):
+            _record_denied_tool_call(run_ctx, call)
 
 
 @dataclasses.dataclass
